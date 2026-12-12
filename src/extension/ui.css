@@ -1,0 +1,874 @@
+/*
+ * Extension surfaces (popup, options, vocabulary).
+ * Reasons for the decisions below, since this file is the whole design system:
+ * - Palette: zinc neutrals + one blue accent. The accent only marks the active
+ *   or primary action, so the eye lands on the caption settings, not the chrome.
+ * - Typeface: the OS UI stack. An extension is browser chrome; loading a webfont
+ *   would delay a 320px popup for no identity gain.
+ * - Radius: 10px panels, 8px controls, full-round only for the switch track.
+ *   Radius variation marks scale; not every element is a pill.
+ * - Shadow: one elevation level, used only for floating popovers/panels. Flat
+ *   elsewhere so density stays readable.
+ * - Themes: light and dark both complete, following the OS preference, because
+ *   this UI sits next to the OS and next to YouTube's own dark mode.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-strong: #f4f4f5;
+  --fg: #18181b;
+  --fg-muted: #52525b;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-fg: #ffffff;
+  --danger: #b91c1c;
+  --danger-surface: #fef2f2;
+  --success: #15803d;
+  --ring: rgba(37, 99, 235, 0.35);
+  --radius-panel: 10px;
+  --radius-control: 8px;
+  --shadow-panel: 0 1px 2px rgba(9, 9, 11, 0.06), 0 8px 24px rgba(9, 9, 11, 0.06);
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0b0e;
+    --surface: #131317;
+    --surface-strong: #1c1c22;
+    --fg: #f4f4f5;
+    --fg-muted: #a1a1aa;
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --primary: #2563eb;
+    --primary-hover: #3b82f6;
+    --primary-fg: #ffffff;
+    --danger: #f87171;
+    --danger-surface: #2a1414;
+    --success: #4ade80;
+    --ring: rgba(96, 165, 250, 0.4);
+    --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  padding: 14px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- layout ---------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app-subtitle {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card--plain {
+  background: transparent;
+  box-shadow: none;
+}
+
+.card-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-hint {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.toolbar--end {
+  justify-content: flex-end;
+}
+
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ---------- fields ---------- */
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+  align-items: center;
+  gap: 10px;
+}
+
+.field--stack {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.field__label {
+  font-size: 13px;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.field__hint {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.field--switch {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 28px;
+}
+
+.field--switch .field__label {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.input,
+.select {
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--fg-muted);
+}
+
+.input:hover,
+.select:hover {
+  border-color: var(--fg-muted);
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18);
+}
+
+.select {
+  cursor: pointer;
+}
+
+.input:not([type='checkbox']):not([type='range']):not([type='color']) {
+  cursor: text;
+}
+
+.input:disabled,
+.select:disabled {
+  background: var(--surface-strong);
+  color: var(--fg-muted);
+  cursor: not-allowed;
+}
+
+/* Switch: the element is a 40x28 hit box; the track and knob are drawn inside,
+   so the control keeps a real target size while staying visually compact. */
+.switch {
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 28px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-strong);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.25);
+  transition: transform 120ms ease;
+}
+
+.switch:hover::before {
+  border-color: var(--fg-muted);
+}
+
+.switch:checked::before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.switch:checked::after {
+  transform: translateX(16px);
+  background: #fff;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input[type='range'] {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+input[type='color'] {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:hover {
+  background: var(--surface-strong);
+}
+
+.btn:active {
+  transform: translateY(0.5px);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+}
+
+.btn--primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--fg-muted);
+}
+
+.btn--ghost:hover {
+  background: var(--surface-strong);
+  color: var(--fg);
+}
+
+.btn--danger {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger);
+}
+
+.btn--danger:hover {
+  background: var(--danger-surface);
+}
+
+.btn--sm {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+/* ---------- status, badges, empty ---------- */
+
+.status {
+  min-height: 16px;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.status[data-tone='ok'] {
+  color: var(--success);
+}
+
+.status[data-tone='error'] {
+  color: var(--danger);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.empty {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-panel);
+  padding: 22px 16px;
+  text-align: center;
+  color: var(--fg-muted);
+}
+
+.empty strong {
+  display: block;
+  color: var(--fg);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+/* ---------- vocabulary entries ---------- */
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.entry + .entry {
+  margin-top: 8px;
+}
+
+.entry__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.entry h3 {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.entry .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.entry .context {
+  font-size: 12px;
+  color: var(--fg-muted);
+  border-left: 2px solid var(--border-strong);
+  padding-left: 8px;
+  overflow-wrap: anywhere;
+}
+
+.entry .context a {
+  margin-left: 6px;
+}
+
+.entry__editor {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.entry__editor .input {
+  height: 30px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--fg-muted);
+  margin-right: 6px;
+}
+
+.status-dot--on {
+  background: var(--success);
+}
+
+.status-dot--off {
+  background: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- settings shell ----------
+ * Sidebar of panels instead of one long scroll: settings are grouped by the task
+ * the user came for (languages, playback, appearance, provider, privacy), so the
+ * page stays short and the current group is always visible. Below 640px the
+ * sidebar becomes a horizontal scroll row, because a fixed column would eat the
+ * form width. */
+
+.settings-shell {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settings-nav {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-nav__item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.settings-nav__item:hover {
+  background: var(--surface-strong);
+  color: var(--fg);
+}
+
+.settings-nav__item[aria-selected='true'] {
+  background: var(--surface-strong);
+  border-color: var(--border);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.settings-nav__item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.settings-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .settings-nav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .settings-nav__item {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- searchable select ----------
+ * Closed value set (no typos into track matching) plus a filter, which a native
+ * <select> cannot offer. The trigger mirrors .select; the panel is the only
+ * element in settings that gets elevation, because it floats above the form. */
+
+.search-select {
+  position: relative;
+  min-width: 0;
+}
+
+.search-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.search-select__trigger:hover {
+  border-color: var(--fg-muted);
+}
+
+.search-select__trigger:focus-visible,
+.search-select__trigger[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.search-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-select__caret {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--fg-muted);
+}
+
+.search-select__panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+  box-shadow: var(--shadow-panel);
+}
+
+.search-select__panel[hidden] {
+  display: none;
+}
+
+.search-select__search {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: text;
+}
+
+.search-select__search:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.search-select__list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  max-height: 224px;
+  overflow-y: auto;
+}
+
+.search-select__option {
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.search-select__option:hover,
+.search-select__option--active {
+  background: var(--surface-strong);
+}
+
+.search-select__option[aria-selected='true'] {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.search-select__empty {
+  padding: 8px;
+  color: var(--fg-muted);
+}
+
+/* ---------- icon buttons ----------
+ * Used only for generic, repeated actions (save a meaning, delete an entry). A
+ * one-off action keeps a text label, because an icon alone would have to be
+ * learned. Every icon button carries aria-label and title. */
+
+.btn--icon {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+
+.btn--icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn--icon-danger {
+  color: var(--danger);
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn--icon-danger:hover {
+  background: var(--danger-surface);
+}
+
+.entry__editor .btn--icon {
+  height: 30px;
+}
+
+.vocabulary-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vocabulary-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .vocabulary-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- changelog ---------- */
+
+.changelog-entry {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  padding: 12px;
+}
+
+.changelog-entry + .changelog-entry {
+  margin-top: 8px;
+}
+
+.changelog-entry h3 {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.changelog-entry .meta {
+  margin: 2px 0 8px;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.changelog-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.changelog-list li {
+  font-size: 13px;
+  line-height: 1.4;
+}

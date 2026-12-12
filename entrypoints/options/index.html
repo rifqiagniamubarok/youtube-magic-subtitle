@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YouTube Magic Subtitle settings</title>
+    <style>
+      body {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 24px 16px 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <div class="app-header__text">
+          <h1>YouTube Magic Subtitle settings</h1>
+          <p class="app-subtitle"><span id="version"></span></p>
+        </div>
+      </header>
+      <div id="settings-status" class="status" role="status" aria-live="polite"></div>
+
+      <div class="settings-shell">
+        <nav class="settings-nav" role="tablist" aria-label="Settings groups" aria-orientation="vertical">
+          <button class="settings-nav__item" type="button" role="tab" id="tab-languages" data-panel="languages" aria-controls="panel-languages" aria-selected="true" tabindex="0">Languages</button>
+          <button class="settings-nav__item" type="button" role="tab" id="tab-playback" data-panel="playback" aria-controls="panel-playback" aria-selected="false" tabindex="-1">Playback</button>
+          <button class="settings-nav__item" type="button" role="tab" id="tab-appearance" data-panel="appearance" aria-controls="panel-appearance" aria-selected="false" tabindex="-1">Appearance</button>
+          <button class="settings-nav__item" type="button" role="tab" id="tab-provider" data-panel="provider" aria-controls="panel-provider" aria-selected="false" tabindex="-1">AI Provider</button>
+          <button class="settings-nav__item" type="button" role="tab" id="tab-vocabulary" data-panel="vocabulary" aria-controls="panel-vocabulary" aria-selected="false" tabindex="-1">Vocabulary</button>
+          <button class="settings-nav__item" type="button" role="tab" id="tab-changelog" data-panel="changelog" aria-controls="panel-changelog" aria-selected="false" tabindex="-1">Changelog</button>
+          <button class="settings-nav__item" type="button" role="tab" id="tab-privacy" data-panel="privacy" aria-controls="panel-privacy" aria-selected="false" tabindex="-1">Privacy</button>
+        </nav>
+
+        <div class="settings-panels">
+          <section class="card settings-panel" id="panel-languages" role="tabpanel" aria-labelledby="tab-languages" tabindex="0" data-panel="languages">
+            <div class="card-header">
+              <h2>Languages</h2>
+            </div>
+            <div class="field">
+              <label class="field__label" for="source" id="source-label">Source language</label>
+              <div class="search-select-slot" id="source-slot"></div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="target" id="target-label">Target language</label>
+              <div class="search-select-slot" id="target-slot"></div>
+            </div>
+          </section>
+
+          <section class="card settings-panel" id="panel-playback" role="tabpanel" aria-labelledby="tab-playback" tabindex="0" data-panel="playback" hidden>
+            <div class="card-header">
+              <h2>Playback and layout</h2>
+            </div>
+            <div class="field">
+              <label class="field__label" for="layout">Layout</label>
+              <select id="layout" class="select">
+                <option value="native">Inside the player</option>
+                <option value="floating">Floating, draggable</option>
+                <option value="transcript">Side transcript panel</option>
+              </select>
+            </div>
+            <div class="field field--switch">
+              <label class="field__label" for="hide-native">Hide YouTube's own captions</label>
+              <input id="hide-native" class="switch" type="checkbox" />
+            </div>
+            <div class="field field--switch">
+              <label class="field__label" for="highlight-saved">Highlight saved words</label>
+              <input id="highlight-saved" class="switch" type="checkbox" />
+            </div>
+            <div class="field field--switch">
+              <label class="field__label" for="follow-transcript">Transcript follows playback</label>
+              <input id="follow-transcript" class="switch" type="checkbox" />
+            </div>
+            <div class="field field--switch">
+              <label class="field__label" for="auto-pause">Pause when looking up a word</label>
+              <input id="auto-pause" class="switch" type="checkbox" />
+            </div>
+            <div class="field field--switch">
+              <label class="field__label" for="auto-resume">Resume after closing the lookup</label>
+              <input id="auto-resume" class="switch" type="checkbox" />
+            </div>
+          </section>
+
+          <section class="card settings-panel" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance" tabindex="0" data-panel="appearance" hidden>
+            <div class="card-header">
+              <h2>Appearance</h2>
+            </div>
+            <div class="provider-grid">
+              <div class="field">
+                <label class="field__label" for="primary-font">Original size</label>
+                <input id="primary-font" class="input" type="number" min="12" max="48" step="1" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="secondary-font">Translation size</label>
+                <input id="secondary-font" class="input" type="number" min="12" max="48" step="1" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="primary-color">Original color</label>
+                <input id="primary-color" type="color" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="secondary-color">Translation color</label>
+                <input id="secondary-color" type="color" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="opacity">Background opacity</label>
+              <input id="opacity" type="range" min="0" max="1" step="0.05" />
+            </div>
+            <div class="toolbar toolbar--end">
+              <button id="reset-appearance" class="btn btn--sm" type="button">Reset appearance</button>
+            </div>
+          </section>
+
+          <section class="card settings-panel" id="panel-provider" role="tabpanel" aria-labelledby="tab-provider" tabindex="0" data-panel="provider" hidden>
+            <div class="card-header">
+              <h2>AI Provider</h2>
+              <span class="badge">Optional</span>
+            </div>
+            <p id="provider-status" class="field__hint">Not configured</p>
+            <div class="field">
+              <label class="field__label" for="provider-base-url">API</label>
+              <input id="provider-base-url" class="input" type="text" placeholder="https://api.openai.com/v1" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="provider-key">API key</label>
+              <input id="provider-key" class="input" type="password" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="provider-model">Model</label>
+              <input id="provider-model" class="input" type="text" placeholder="gpt-4o-mini" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field field--switch">
+              <label class="field__label" for="provider-enable">Enable lookups</label>
+              <input id="provider-enable" class="switch" type="checkbox" />
+            </div>
+            <div class="field field--switch">
+              <label class="field__label" for="provider-consent">Allow sending the selected word and its sentence</label>
+              <input id="provider-consent" class="switch" type="checkbox" />
+            </div>
+            <div class="toolbar">
+              <button id="provider-save" class="btn btn--primary btn--sm" type="button">Save provider</button>
+              <button id="provider-test" class="btn btn--sm" type="button">Test connection</button>
+              <button id="provider-clear-cache" class="btn btn--sm" type="button">Clear lookup cache</button>
+              <button id="provider-clear" class="btn btn--danger btn--sm" type="button">Remove key</button>
+            </div>
+            <p id="provider-test-result" class="status" role="status" aria-live="polite" data-tone="info"></p>
+          </section>
+
+          <section class="settings-panel" id="panel-vocabulary" role="tabpanel" aria-labelledby="tab-vocabulary" tabindex="0" data-panel="vocabulary" hidden>
+            <div id="vocabulary-body" class="stack"></div>
+          </section>
+
+          <section class="card settings-panel" id="panel-changelog" role="tabpanel" aria-labelledby="tab-changelog" tabindex="0" data-panel="changelog" hidden>
+            <div class="card-header">
+              <h2>Changelog</h2>
+            </div>
+            <div id="changelog" class="stack"></div>
+          </section>
+
+          <section class="card settings-panel" id="panel-privacy" role="tabpanel" aria-labelledby="tab-privacy" tabindex="0" data-panel="privacy" hidden>
+            <div class="card-header">
+              <h2>Privacy</h2>
+            </div>
+            <p class="field__hint">
+              Settings, saved words and the optional key stay in this browser profile. Saving or testing an AI provider
+              sends a test phrase and your key to that provider. A word lookup also sends the selection, its sentence
+              and your language pair.
+            </p>
+            <p class="field__hint">No analytics, no account. Removing the extension deletes local data.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

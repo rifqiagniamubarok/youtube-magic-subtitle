@@ -1,0 +1,22 @@
+node_modules/
+.wxt/
+dist/
+test-results/
+playwright-report/
+*.log
+.env
+.DS_Store
+*.zip
+.env.*
+!.env.example
+
+# Local planning, research, and release notes
+AGENT_RULES.md
+DESIGN.md
+PLAN.md
+PROGRESS.md
+docs/CAPTION_SPIKE.md
+docs/MANUAL_QA.md
+docs/decisions/
+scripts/spike-*.mjs
+.release/

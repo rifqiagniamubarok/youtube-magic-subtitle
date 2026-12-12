@@ -1,0 +1,41 @@
+{
+  "name": "linguacaption",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first dual-subtitle YouTube language learning extension",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "package:store": "wxt zip",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "postinstall": "wxt prepare",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "ui:audit": "node scripts/ui-audit.mjs",
+    "ui:shots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.16.0",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.15.0",
+    "jsdom": "^31.2.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  },
+  "dependencies": {
+    "idb": "^8.0.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

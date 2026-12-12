@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YouTube Magic Subtitle</title>
+    <style>
+      body {
+        width: 320px;
+        padding: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <div class="app-header__text">
+          <h1>YouTube Magic Subtitle</h1>
+          <p class="app-subtitle"><span id="version"></span></p>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Captions</h2>
+        </div>
+        <div class="field field--switch">
+          <label class="field__label" for="enabled">Subtitles enabled</label>
+          <input id="enabled" class="switch" type="checkbox" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="mode">Show</label>
+          <select id="mode" class="select">
+            <option value="original">Original only</option>
+            <option value="dual">Original + translation</option>
+            <option value="translated">Translation only</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="source" id="source-label">Source language</label>
+          <div class="search-select-slot" id="source-slot"></div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="target" id="target-label">Target language</label>
+          <div class="search-select-slot" id="target-slot"></div>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <button id="recheck" class="btn grow" type="button">Recheck captions</button>
+      </div>
+      <div class="toolbar">
+        <button id="open-settings" class="btn grow" type="button">Open settings</button>
+        <button id="open-vocabulary" class="btn grow" type="button">Open vocabulary</button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

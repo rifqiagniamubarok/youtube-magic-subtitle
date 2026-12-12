@@ -1,0 +1,536 @@
+/*
+ * In-player surfaces (overlay lines, grip, dictionary popover) and the watch-page
+ * transcript panel. Reasons:
+ * - Caption lines carry a translucent dark plate because they sit on arbitrary
+ *   video frames; contrast must hold over a white slide and a night scene alike.
+ * - One accent (saved-word dotted underline and focus ring) marks the only two
+ *   interactive states worth signalling; nothing else competes with the video.
+ * - Radius stays 6px on lines, 12px on the popover: bigger surface, bigger corner.
+ * - Only the popover carries a shadow, because it floats above the player.
+ */
+
+:host {
+  all: initial;
+}
+
+.lc-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--lc-bottom, 64px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6%;
+  pointer-events: none;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  text-align: center;
+  z-index: 24;
+}
+
+.lc-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.lc-line {
+  display: block;
+  max-width: min(100%, 1100px);
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(9, 9, 11, var(--lc-opacity, 0.72));
+  color: var(--lc-primary-color, #fff);
+  font-size: var(--lc-primary-font, 24px);
+  font-weight: 500;
+  line-height: 1.32;
+  letter-spacing: 0.002em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  unicode-bidi: plaintext;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.lc-line--secondary {
+  color: var(--lc-secondary-color, #ffe082);
+  font-size: var(--lc-secondary-font, 18px);
+  font-weight: 450;
+}
+
+.lc-line:empty {
+  display: none;
+}
+
+.lc-cue {
+  display: inline;
+}
+
+.lc-word {
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 1px;
+  transition: background-color 100ms ease;
+}
+
+.lc-word:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lc-word:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.lc-word--saved {
+  text-decoration: underline dotted;
+  text-decoration-color: #86efac;
+  text-underline-offset: 3px;
+}
+
+.lc-status {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #e4e4e7;
+  background: rgba(9, 9, 11, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+
+.lc-status[hidden] {
+  display: none;
+}
+
+/* Floating layout: position comes from settings, drag updates it live. */
+.lc-overlay--floating {
+  left: var(--lc-float-x, 50%);
+  top: var(--lc-float-y, 100%);
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -100%);
+  align-items: stretch;
+  padding: 0;
+  width: var(--lc-float-width, min(80%, 720px));
+}
+
+.lc-overlay--floating .lc-lines {
+  align-items: stretch;
+}
+
+.lc-grip {
+  align-self: center;
+  pointer-events: auto;
+  cursor: grab;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(9, 9, 11, 0.7);
+  color: #d4d4d8;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  user-select: none;
+  transition: color 100ms ease, border-color 100ms ease;
+}
+
+.lc-grip:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.lc-grip:active {
+  cursor: grabbing;
+}
+
+.lc-grip:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.lc-grip[hidden] {
+  display: none;
+}
+
+/* ---------- dictionary popover ---------- */
+
+.lc-popover {
+  position: absolute;
+  left: 50%;
+  bottom: var(--lc-popover-bottom, 96px);
+  transform: translateX(-50%);
+  width: min(460px, 88%);
+  max-height: 62%;
+  overflow: auto;
+  pointer-events: auto;
+  background: #131317;
+  color: #f4f4f5;
+  border: 1px solid #2f2f36;
+  border-radius: 12px;
+  padding: 14px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  z-index: 2500;
+}
+
+.lc-popover[hidden] {
+  display: none;
+}
+
+.lc-popover:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.lc-popover h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.lc-popover .lc-popover-context {
+  margin: 0 0 6px;
+  padding-left: 9px;
+  border-left: 2px solid #3f3f46;
+  color: #d4d4d8;
+  overflow-wrap: anywhere;
+}
+
+.lc-popover .lc-popover-translation {
+  margin: 0 0 12px;
+  color: #a1a1aa;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.lc-popover .lc-popover-translation:empty {
+  display: none;
+}
+
+.lc-popover label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #a1a1aa;
+}
+
+.lc-popover input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: #0b0b0e;
+  color: inherit;
+  font: inherit;
+}
+
+.lc-popover input[data-prefilled='true'][readonly] {
+  background: rgba(255, 255, 255, 0.03);
+  border-style: dashed;
+  color: #d4d4d8;
+  cursor: text;
+}
+
+.lc-popover input[type='text']:focus-visible {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+}
+
+.lc-popover-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.lc-popover button {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 100ms ease, border-color 100ms ease;
+}
+
+.lc-popover button:hover {
+  background: #1f1f26;
+}
+
+.lc-popover button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45);
+}
+
+.lc-popover button[data-tone='primary'] {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.lc-popover button[data-tone='primary']:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.lc-popover button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lc-popover-linkline {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #a1a1aa;
+}
+
+.lc-popover-linkline[hidden] {
+  display: none;
+}
+
+.lc-popover-link {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: #93c5fd;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.lc-popover-link:hover {
+  color: #bfdbfe;
+  background: none;
+}
+
+.lc-popover-link:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.lc-popover-status {
+  margin-top: 10px;
+  min-height: 15px;
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+.lc-popover-status[data-tone='error'] {
+  color: #fca5a5;
+}
+
+/* ---------- transcript panel (main document, not shadow) ---------- */
+
+.lc-transcript-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(360px, 34vw);
+  display: flex;
+  flex-direction: column;
+  background: #0f0f13;
+  color: #f4f4f5;
+  border-left: 1px solid #27272a;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  z-index: 2147483000;
+}
+
+.lc-transcript-panel[hidden] {
+  display: none;
+}
+
+.lc-transcript-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-bottom: 1px solid #27272a;
+}
+
+.lc-transcript-header input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: #17171c;
+  color: inherit;
+  font: inherit;
+}
+
+.lc-transcript-header input:focus-visible {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+}
+
+.lc-transcript-header button {
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #3f3f46;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lc-transcript-header button:hover {
+  background: #1f1f26;
+}
+
+.lc-transcript-header button[data-active='true'] {
+  border-color: #2563eb;
+  color: #93c5fd;
+}
+
+.lc-transcript-rows {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px 12px 48px;
+}
+
+.lc-transcript-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #1f1f24;
+}
+
+.lc-transcript-row[data-active='true'] {
+  background: rgba(37, 99, 235, 0.14);
+  box-shadow: -8px 0 0 rgba(37, 99, 235, 0.14), 8px 0 0 rgba(37, 99, 235, 0.14);
+}
+
+.lc-transcript-time {
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: #93c5fd;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.lc-transcript-time:hover {
+  text-decoration: underline;
+}
+
+.lc-transcript-time:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.lc-transcript-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lc-transcript-translation {
+  flex: 1 1 100%;
+  padding-left: 44px;
+  color: #a1a1aa;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.lc-transcript-empty {
+  padding: 14px 0;
+  color: #a1a1aa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-word,
+  .lc-grip,
+  .lc-popover button {
+    transition: none;
+  }
+}
+
+.lc-retry {
+  margin-left: 6px;
+  padding: 0 7px;
+  min-height: 20px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.lc-retry:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.lc-retry:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.lc-retry[hidden] {
+  display: none;
+}
+
+.lc-retry svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.lc-popover-close {
+  padding: 0 8px;
+  color: #a1a1aa;
+}
+
+.lc-popover-close svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.lc-popover-close:hover {
+  color: #f4f4f5;
+}
+
+.lc-popover-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45);
+}

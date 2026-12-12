@@ -1,0 +1,12 @@
+{
+  "wireMagic": "pb3",
+  "pens": [{ "sz": 2 }],
+  "wsWinStyles": [{ "mhModeHint": 2 }],
+  "events": [
+    { "tStartMs": 0, "dDurationMs": 2500, "id": 1, "wpWinPosId": 1, "wsWinStyleId": 1 },
+    { "tStartMs": 0, "dDurationMs": 2000, "wWinId": 1, "segs": [{ "utf8": "Learning requires " }, { "utf8": "consistency." }] },
+    { "tStartMs": 2000, "dDurationMs": 3000, "wWinId": 1, "segs": [{ "utf8": "Belajar membutuhkan\nkonsistensi." }] },
+    { "tStartMs": 5000, "dDurationMs": 1500, "wWinId": 1, "segs": [{ "utf8": "日本語のテキスト 👩‍👩‍👧" }] },
+    { "tStartMs": 6500, "wWinId": 1, "segs": [{ "utf8": "No duration here" }] }
+  ]
+}
